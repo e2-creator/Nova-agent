@@ -1,0 +1,751 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Nova.App.ViewModels"
+        xmlns:models="using:Nova.Core.Models"
+        x:Class="Nova.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Nova"
+        Width="1240"
+        Height="800"
+        MinWidth="960"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding SwitchToAutopilotCommand}" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding SwitchToWorkspaceCommand}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding OpenCommandPaletteCommand}" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewSessionCommand}" />
+  </Window.KeyBindings>
+
+  <Grid>
+    <!-- Two-Pane Default Shell -->
+    <Grid ColumnDefinitions="224,*">
+
+      <!-- Left Source-List Sidebar -->
+      <Border Grid.Column="0"
+              Background="{StaticResource RailBrush}"
+              BorderBrush="{StaticResource HairlineBrush}"
+              BorderThickness="0,0,1,0"
+              Padding="12,14">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+          <!-- Sidebar Header: N mark + Nova + Hybrid emerald indicator -->
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,16">
+            <Border Grid.Column="0" Width="22" Height="22" CornerRadius="5" Background="{StaticResource InkPrimaryBrush}">
+              <TextBlock Text="N" Foreground="#09090B" FontWeight="Bold" FontSize="12"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Grid.Column="1" Text="Nova" FontSize="14" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="9,0,0,0" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Ellipse Width="6" Height="6" Fill="{StaticResource AccentEmeraldBrush}" />
+              <TextBlock Text="{Binding ProviderModeLabel}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{StaticResource AccentEmeraldBrush}" FontWeight="Medium" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Primary Modes: Autopilot & Workspace (dynamic Active class) -->
+          <StackPanel Grid.Row="1" Spacing="4" Margin="0,0,0,18">
+            <Button Classes="NavItem"
+                    Classes.Active="{Binding IsAutopilotMode}"
+                    Command="{Binding SwitchToAutopilotCommand}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Ellipse Grid.Column="0" Width="7" Height="7" Fill="{StaticResource AccentSkyBrush}" Margin="0,0,10,0" />
+                <TextBlock Grid.Column="1" Text="Autopilot" FontWeight="Medium" />
+                <TextBlock Grid.Column="2" Text="Ctrl+1" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{StaticResource InkMutedBrush}" />
+              </Grid>
+            </Button>
+
+            <Button Classes="NavItem"
+                    Classes.Active="{Binding IsWorkspaceMode}"
+                    Command="{Binding SwitchToWorkspaceCommand}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Ellipse Grid.Column="0" Width="7" Height="7" Fill="{StaticResource AccentAmberBrush}" Margin="0,0,10,0" />
+                <TextBlock Grid.Column="1" Text="Workspace" FontWeight="Medium" />
+                <TextBlock Grid.Column="2" Text="Ctrl+2" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{StaticResource InkMutedBrush}" />
+              </Grid>
+            </Button>
+          </StackPanel>
+
+          <!-- Sessions List with Inline Delete & Dark ContextMenu -->
+          <Grid Grid.Row="2" RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="6,0,4,8">
+              <TextBlock Text="SESSIONS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource InkMutedBrush}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Command="{Binding NewSessionCommand}"
+                      Content="+" FontSize="14" FontWeight="SemiBold"
+                      Background="Transparent" BorderThickness="0"
+                      Foreground="{StaticResource InkSecondaryBrush}"
+                      Padding="6,2" Cursor="Hand" />
+            </Grid>
+
+            <ScrollViewer Grid.Row="1">
+              <ItemsControl ItemsSource="{Binding Sessions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SessionItemViewModel">
+                    <Border Classes="SessionRow"
+                            Classes.Active="{Binding IsActive}"
+                            Tag="{Binding $parent[Window].DataContext}">
+                      <Border.ContextMenu>
+                        <ContextMenu>
+                          <MenuItem Header="Delete Session"
+                                    Command="{Binding $parent[ContextMenu].PlacementTarget.Tag.DeleteSessionCommand}"
+                                    CommandParameter="{Binding}" />
+                        </ContextMenu>
+                      </Border.ContextMenu>
+                      <Grid ColumnDefinitions="*,Auto">
+                        <Button Grid.Column="0"
+                                Command="{Binding $parent[Window].DataContext.SelectSessionCommand}"
+                                CommandParameter="{Binding}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="4,3"
+                                Cursor="Hand">
+                          <Grid ColumnDefinitions="Auto,*">
+                            <Ellipse Grid.Column="0" Width="6" Height="6"
+                                     Fill="{StaticResource AccentSkyBrush}"
+                                     IsVisible="{Binding IsActive}"
+                                     Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding Title}"
+                                       FontSize="12"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{StaticResource InkSecondaryBrush}" />
+                          </Grid>
+                        </Button>
+                        <Button Grid.Column="1"
+                                Classes="SessionDeleteBtn"
+                                Content="×"
+                                FontSize="14"
+                                ToolTip.Tip="Delete Session"
+                                Command="{Binding $parent[Window].DataContext.DeleteSessionCommand}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- Footer: Guard toggle + Preferences -->
+          <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="4,12,4,0">
+            <Button Grid.Column="0" Command="{Binding ToggleGuardCommand}"
+                    Background="Transparent" BorderThickness="0" Padding="4,6" HorizontalAlignment="Left" Cursor="Hand">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Ellipse Width="7" Height="7" Fill="{StaticResource AccentEmeraldBrush}" IsVisible="{Binding IsGuardOn}" />
+                <Ellipse Width="7" Height="7" Fill="{StaticResource AccentRedBrush}" IsVisible="{Binding !IsGuardOn}" />
+                <TextBlock Text="Guard On" IsVisible="{Binding IsGuardOn}" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" />
+                <TextBlock Text="Guard Off" IsVisible="{Binding !IsGuardOn}" FontSize="12" Foreground="{StaticResource GuardInkBrush}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="1" Command="{Binding OpenPreferencesCommand}"
+                    Content="Prefs" Classes="GhostButton" FontSize="11" Padding="8,4" />
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Main Stage -->
+      <Grid Grid.Column="1" RowDefinitions="48,*">
+
+        <!-- Unified Top Bar -->
+        <Border Grid.Row="0"
+                Background="{StaticResource CanvasBrush}"
+                BorderBrush="{StaticResource HairlineBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="24,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <TextBlock Text="{Binding ActiveTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Border Background="{StaticResource PanelBrush}"
+                      BorderBrush="{StaticResource HairlineBrush}"
+                      BorderThickness="1"
+                      CornerRadius="999"
+                      Padding="9,3">
+                <TextBlock Text="{Binding StatusPillText}" FontSize="11" Foreground="{StaticResource InkMutedBrush}" />
+              </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Content="Stop" Classes="DangerButton"
+                      IsVisible="{Binding IsRunning}"
+                      Command="{Binding StopRunCommand}" />
+              <Button Content="Activity" Classes="GhostButton"
+                      Command="{Binding ToggleActivityCommand}" />
+              <Button Content="Ctrl+K" Classes="GhostButton"
+                      FontFamily="{StaticResource MonoFont}" FontSize="11"
+                      Command="{Binding OpenCommandPaletteCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Autopilot Mode -->
+        <Grid Grid.Row="1" IsVisible="{Binding IsAutopilotMode}" RowDefinitions="*,Auto,Auto,Auto">
+
+          <!-- Empty 2x2 Starter Grid -->
+          <Grid Grid.Row="0" IsVisible="{Binding Autopilot.IsEmptyState}"
+                MaxWidth="720" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+            <StackPanel Spacing="18">
+              <StackPanel Spacing="6" HorizontalAlignment="Center">
+                <TextBlock Text="What would you like to do?" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="Run a desktop task, inspect files, or type / for commands." FontSize="13" Foreground="{StaticResource InkMutedBrush}" HorizontalAlignment="Center" />
+              </StackPanel>
+
+              <ItemsControl ItemsSource="{Binding Autopilot.StarterPrompts}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:StarterPromptItem">
+                    <Button Command="{Binding $parent[Window].DataContext.Autopilot.SelectStarterCommand}"
+                            CommandParameter="{Binding}"
+                            Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource HairlineBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="16,14"
+                            Margin="6"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Cursor="Hand">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Grid>
+
+          <!-- Conversation Stream (Centered 760px column, full-width alignment per turn) -->
+          <ScrollViewer x:Name="ChatScrollViewer"
+                        Grid.Row="0"
+                        IsVisible="{Binding !Autopilot.IsEmptyState}"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+            <Grid Margin="24,24,24,48" HorizontalAlignment="Stretch">
+              <ItemsControl ItemsSource="{Binding Autopilot.Messages}"
+                            MaxWidth="760"
+                            HorizontalAlignment="Stretch">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ChatTurnItemViewModel">
+                    <StackPanel HorizontalAlignment="Stretch" Margin="0,0,0,22" Spacing="10">
+
+                      <!-- User Prompt Pill (Right-aligned) -->
+                      <Border IsVisible="{Binding IsUser}"
+                              HorizontalAlignment="Right"
+                              Background="{StaticResource ElevatedBrush}"
+                              BorderBrush="{StaticResource HairlineBrush}"
+                              BorderThickness="1"
+                              CornerRadius="18"
+                              Padding="16,10"
+                              MaxWidth="560">
+                        <TextBlock Text="{Binding FullText}" FontSize="14" LineHeight="21" TextWrapping="Wrap" />
+                      </Border>
+
+                      <!-- Assistant Output (Left-aligned, unboxed editorial prose beside sparkle avatar) -->
+                      <Grid IsVisible="{Binding IsAssistant}"
+                            ColumnDefinitions="28,*"
+                            HorizontalAlignment="Stretch">
+                        <Border Grid.Column="0"
+                                Width="28" Height="28"
+                                CornerRadius="14"
+                                Background="{StaticResource ElevatedBrush}"
+                                BorderBrush="{StaticResource SparkleBorderGradient}"
+                                BorderThickness="1"
+                                VerticalAlignment="Top"
+                                Margin="0,2,0,0">
+                          <TextBlock Text="✦"
+                                     FontSize="12"
+                                     Foreground="{StaticResource AccentSkyBrush}"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1"
+                                    Classes="AssistantRevealBlock"
+                                    Spacing="10"
+                                    Margin="14,0,0,0">
+
+                          <!-- Collapsible Show Thinking Pill -->
+                          <StackPanel IsVisible="{Binding HasTrace}" Spacing="8" HorizontalAlignment="Left">
+                            <Button Command="{Binding ToggleThinkingCommand}"
+                                    Background="{StaticResource PanelBrush}"
+                                    BorderBrush="{StaticResource HairlineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="999"
+                                    Padding="12,5"
+                                    Cursor="Hand">
+                              <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Ellipse Width="6" Height="6" Fill="{StaticResource AccentAmberBrush}" />
+                                <TextBlock Text="{Binding ThoughtLabel}" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" />
+                              </StackPanel>
+                            </Button>
+
+                            <Border IsVisible="{Binding IsThinkingExpanded}"
+                                    Background="{StaticResource RailBrush}"
+                                    BorderBrush="{StaticResource HairlineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14,12"
+                                    MaxWidth="680">
+                              <StackPanel Spacing="10">
+                                <TextBlock IsVisible="{Binding HasThinking}"
+                                           Text="{Binding ThinkingText}"
+                                           FontFamily="{StaticResource MonoFont}"
+                                           FontSize="12"
+                                           LineHeight="18"
+                                           Foreground="{StaticResource InkSecondaryBrush}"
+                                           TextWrapping="Wrap" />
+
+                                <ItemsControl IsVisible="{Binding HasActions}" ItemsSource="{Binding Actions}">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ActionTraceStepViewModel">
+                                      <Border Background="{StaticResource PanelBrush}"
+                                              BorderBrush="{StaticResource HairlineBrush}"
+                                              BorderThickness="1"
+                                              CornerRadius="8"
+                                              Padding="10,7"
+                                              Margin="0,4,0,0">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                          <TextBlock Grid.Column="0" Text="{Binding Index, StringFormat='{}{0}.'}"
+                                                     FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                                     Foreground="{StaticResource AccentSkyBrush}" Margin="0,0,8,0" />
+                                          <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="{Binding ToolName}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding ResultPreview}" FontSize="11" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap" />
+                                          </StackPanel>
+                                          <TextBlock Grid.Column="2" Text="{Binding DurationLabel}"
+                                                     FontFamily="{StaticResource MonoFont}" FontSize="10"
+                                                     Foreground="{StaticResource InkMutedBrush}" Margin="8,0,0,0" />
+                                        </Grid>
+                                      </Border>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </StackPanel>
+                            </Border>
+                          </StackPanel>
+
+                          <!-- Unboxed Streaming Editorial Prose -->
+                          <TextBlock Text="{Binding DisplayedText}"
+                                     FontSize="14"
+                                     LineHeight="22"
+                                     Foreground="{StaticResource InkPrimaryBrush}"
+                                     TextWrapping="Wrap"
+                                     MaxWidth="680" />
+
+                          <!-- Live Execution Context Footer -->
+                          <TextBlock IsVisible="{Binding HasLiveContext}"
+                                     Text="{Binding LiveContextSummary}"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="11"
+                                     Foreground="{StaticResource InkMutedBrush}"
+                                     TextWrapping="Wrap"
+                                     MaxWidth="680" />
+
+                          <!-- Quiet Circular Action Icons -->
+                          <StackPanel IsVisible="{Binding ShowActionsRow}"
+                                      Orientation="Horizontal"
+                                      Spacing="4"
+                                      Margin="0,2,0,0">
+                            <Button Classes="IconCircleButton"
+                                    Content="⧉"
+                                    FontSize="13"
+                                    ToolTip.Tip="Copy response"
+                                    Command="{Binding CopyResponseCommand}" />
+                            <Button Classes="IconCircleButton"
+                                    Content="👍"
+                                    FontSize="12"
+                                    ToolTip.Tip="Helpful"
+                                    Command="{Binding MarkHelpfulCommand}" />
+                            <Button Classes="IconCircleButton"
+                                    Content="👎"
+                                    FontSize="12"
+                                    ToolTip.Tip="Not helpful"
+                                    Command="{Binding MarkNotHelpfulCommand}" />
+                            <Button Classes="IconCircleButton"
+                                    Content="↻"
+                                    FontSize="14"
+                                    ToolTip.Tip="Regenerate"
+                                    Command="{Binding RegenerateCommand}" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+
+                      <!-- Error Card -->
+                      <Border IsVisible="{Binding IsError}"
+                              Background="{StaticResource GuardBgBrush}"
+                              BorderBrush="{StaticResource AccentRedBrush}"
+                              BorderThickness="1"
+                              CornerRadius="10"
+                              Padding="14,10"
+                              HorizontalAlignment="Left"
+                              MaxWidth="680">
+                        <TextBlock Text="{Binding FullText}" Foreground="{StaticResource GuardInkBrush}" TextWrapping="Wrap" />
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+          </ScrollViewer>
+
+          <!-- Inline Clarification Quick-Reply Bar -->
+          <Border Grid.Row="1" IsVisible="{Binding Autopilot.IsClarificationVisible}"
+                  MaxWidth="760" HorizontalAlignment="Center" Margin="24,0,24,10"
+                  Background="{StaticResource PanelBrush}"
+                  BorderBrush="{StaticResource AccentSkyBrush}"
+                  BorderThickness="1" CornerRadius="12" Padding="14,12">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Binding Autopilot.ClarifyQuestion}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding Autopilot.ClarifyOptions}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Button Content="{Binding}" Classes="GhostButton" Margin="0,0,8,6"
+                            Command="{Binding $parent[Window].DataContext.Autopilot.AnswerClarificationCommand}"
+                            CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- PowerShell Guard Confirmation Bar -->
+          <Border Grid.Row="2" IsVisible="{Binding Autopilot.IsGuardVisible}"
+                  MaxWidth="760" HorizontalAlignment="Center" Margin="24,0,24,10"
+                  Background="{StaticResource GuardBgBrush}"
+                  BorderBrush="{StaticResource AccentRedBrush}"
+                  BorderThickness="1" CornerRadius="12" Padding="14,12">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,12,0">
+                <TextBlock Text="Confirm system action" FontWeight="SemiBold" Foreground="{StaticResource GuardInkBrush}" />
+                <TextBlock Text="{Binding Autopilot.GuardPreview}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Content="Cancel" Classes="GhostButton" Command="{Binding Autopilot.DenyGuardCommand}" />
+                <Button Content="Approve" Classes="DangerButton" Command="{Binding Autopilot.ApproveGuardCommand}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Bottom Prompt Capsule + Slash Menu -->
+          <StackPanel Grid.Row="3" Spacing="8" Margin="24,4,24,20" MaxWidth="760" HorizontalAlignment="Stretch">
+            <!-- Slash Menu Popover -->
+            <Border IsVisible="{Binding Autopilot.IsSlashMenuVisible}"
+                    Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource HairlineStrongBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="6">
+              <ItemsControl ItemsSource="{Binding Autopilot.SlashCommands}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SlashCommandItem">
+                    <Button Command="{Binding $parent[Window].DataContext.Autopilot.SelectSlashCommandCommand}"
+                            CommandParameter="{Binding}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            CornerRadius="8"
+                            Padding="10,7"
+                            Cursor="Hand">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="{Binding Command}" FontFamily="{StaticResource MonoFont}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="{Binding Description}" FontSize="12" Foreground="{StaticResource InkMutedBrush}" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+
+            <!-- Two-Row Gemini-Style Prompt Capsule -->
+            <Border Classes="PromptCapsule">
+              <StackPanel Spacing="10">
+                <TextBox Classes="CapsuleInput"
+                         Text="{Binding Autopilot.InputText}"
+                         Watermark="Ask Nova anything, or type / for commands..."
+                         AcceptsReturn="False" />
+
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                  <Button Grid.Column="0"
+                          Classes="IconCircleButton"
+                          Content="+"
+                          FontSize="16"
+                          ToolTip.Tip="Slash commands (/)"
+                          Command="{Binding Autopilot.ToggleSlashMenuCommand}" />
+
+                  <Border Grid.Column="1"
+                          Background="{StaticResource ElevatedBrush}"
+                          BorderBrush="{StaticResource HairlineBrush}"
+                          BorderThickness="1"
+                          CornerRadius="999"
+                          Padding="10,4"
+                          Margin="6,0,0,0"
+                          VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="✦" FontSize="11" Foreground="{StaticResource AccentSkyBrush}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding CapsuleModelLabel}" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+
+                  <Button Grid.Column="3"
+                          Classes="SendCircleButton"
+                          Content="↑"
+                          FontSize="15"
+                          IsDefault="True"
+                          ToolTip.Tip="Send prompt"
+                          Command="{Binding Autopilot.SendCommand}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <!-- Workspace Mode -->
+        <Grid Grid.Row="1" IsVisible="{Binding IsWorkspaceMode}" ColumnDefinitions="300,*" Margin="18">
+          <Border Grid.Column="0"
+                  Background="{StaticResource PanelBrush}"
+                  BorderBrush="{StaticResource HairlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="12"
+                  Padding="12"
+                  Margin="0,0,12,0">
+            <Grid RowDefinitions="Auto,*">
+              <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                <TextBlock Text="Files" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Refresh" Classes="GhostButton" Padding="8,4" FontSize="11"
+                        Command="{Binding Workspace.RefreshCommand}" />
+              </Grid>
+              <ListBox Grid.Row="1"
+                       ItemsSource="{Binding Workspace.Files}"
+                       SelectedItem="{Binding Workspace.SelectedFile}"
+                       Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WorkspaceFileItem">
+                    <Grid ColumnDefinitions="*,Auto" Margin="2,4">
+                      <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding SizeLabel}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                 Foreground="{StaticResource InkMutedBrush}" Margin="8,0,0,0" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+
+          <Border Grid.Column="1"
+                  Background="{StaticResource PanelBrush}"
+                  BorderBrush="{StaticResource HairlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="12"
+                  Padding="16">
+            <Grid>
+              <Image Source="{Binding Workspace.PreviewBitmap}"
+                     IsVisible="{Binding Workspace.HasImagePreview}"
+                     Stretch="Uniform" />
+              <ScrollViewer IsVisible="{Binding !Workspace.HasImagePreview}">
+                <TextBlock Text="{Binding Workspace.PreviewText}"
+                           FontFamily="{StaticResource MonoFont}"
+                           FontSize="12"
+                           Foreground="{StaticResource InkSecondaryBrush}"
+                           TextWrapping="Wrap" />
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <!-- Slide-Over Activity Drawer -->
+    <Border IsVisible="{Binding Activity.IsOpen}"
+            HorizontalAlignment="Right"
+            Width="340"
+            Background="{StaticResource PanelBrush}"
+            BorderBrush="{StaticResource HairlineBrush}"
+            BorderThickness="1,0,0,0"
+            Padding="16">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <TextBlock Text="Activity" FontSize="15" FontWeight="SemiBold" />
+          <Button Grid.Column="1" Content="Close" Classes="GhostButton" Padding="8,4" FontSize="11"
+                  Command="{Binding Activity.CloseCommand}" />
+        </Grid>
+
+        <Border Grid.Row="1" Background="{StaticResource ElevatedBrush}" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Tokens" FontSize="11" Foreground="{StaticResource InkMutedBrush}" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="Avg Latency" FontSize="11" Foreground="{StaticResource InkMutedBrush}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Activity.TotalTokens}" FontFamily="{StaticResource MonoFont}" FontSize="14" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Activity.LatencyLabel}" FontFamily="{StaticResource MonoFont}" FontSize="14" FontWeight="SemiBold" />
+          </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="2">
+          <ItemsControl ItemsSource="{Binding Activity.Steps}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:ActivityStepEntry">
+                <Border Background="{StaticResource ElevatedBrush}"
+                        BorderBrush="{StaticResource HairlineBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="10,8"
+                        Margin="0,0,0,8">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <!-- Preferences Modal -->
+    <Border IsVisible="{Binding Preferences.IsOpen}"
+            Background="#AA000000">
+      <Border Width="480"
+              VerticalAlignment="Center"
+              HorizontalAlignment="Center"
+              Background="{StaticResource PanelBrush}"
+              BorderBrush="{StaticResource HairlineStrongBrush}"
+              BorderThickness="1"
+              CornerRadius="14"
+              Padding="20">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Preferences" FontSize="16" FontWeight="SemiBold" />
+
+          <TextBlock Text="Routing Mode" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" />
+          <ComboBox ItemsSource="{Binding Preferences.ProviderModes}" SelectedItem="{Binding Preferences.ProviderMode}" HorizontalAlignment="Stretch" />
+
+          <TextBlock Text="Local Base URL (Ollama / LM Studio)" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" />
+          <TextBox Text="{Binding Preferences.LocalBaseUrl}" />
+
+          <TextBlock Text="Local Model" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" />
+          <Grid ColumnDefinitions="*,Auto">
+            <ComboBox Grid.Column="0"
+                      ItemsSource="{Binding Preferences.AvailableLocalModels}"
+                      SelectedItem="{Binding Preferences.LocalModel, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" />
+            <Button Grid.Column="1"
+                    Content="Refresh"
+                    Command="{Binding Preferences.RefreshLocalModelsCommand}"
+                    Margin="6,0,0,0"
+                    Padding="10,6" />
+          </Grid>
+
+          <TextBlock Text="Add / Pull Local Model" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" />
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox Grid.Column="0"
+                     Watermark="e.g. qwen3:8b or llama3.2"
+                     Text="{Binding Preferences.NewLocalModelName}" />
+            <Button Grid.Column="1"
+                    Content="Add"
+                    Command="{Binding Preferences.AddLocalModelCommand}"
+                    Margin="6,0,0,0"
+                    Padding="10,6" />
+            <Button Grid.Column="2"
+                    Content="Pull"
+                    Command="{Binding Preferences.PullLocalModelCommand}"
+                    Margin="6,0,0,0"
+                    Padding="10,6" />
+          </Grid>
+          <TextBlock Text="{Binding Preferences.LocalModelStatus}"
+                     FontSize="11"
+                     Foreground="{StaticResource InkSecondaryBrush}"
+                     TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Local Context (num_ctx)" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,0,5,4" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="Local Temperature" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" Margin="5,0,0,4" />
+            <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Preferences.LocalContextLength}" Margin="0,0,5,0" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Preferences.LocalTemperature}" Margin="5,0,0,0" />
+          </Grid>
+
+          <TextBlock Text="Cloud Model" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" />
+          <TextBox Text="{Binding Preferences.CloudModel}" />
+
+          <TextBlock Text="Gemini API Key" FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" />
+          <TextBox Text="{Binding Preferences.GeminiApiKey}" PasswordChar="•" />
+
+          <CheckBox IsChecked="{Binding Preferences.GoalFirstThinking}" Content="Enable Goal-First Thinking &amp; Plan Drawer" />
+          <CheckBox IsChecked="{Binding Preferences.RequireConfirmationForHighRisk}" Content="Require PowerShell Guard confirmation" />
+
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button Content="Cancel" Classes="GhostButton" Command="{Binding Preferences.CloseCommand}" />
+            <Button Content="Save" Classes="PrimaryRunButton" Command="{Binding Preferences.SaveCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Command Palette Modal (Ctrl+K) -->
+    <Border IsVisible="{Binding CommandPalette.IsOpen}"
+            Background="#AA000000">
+      <Border Width="460"
+              VerticalAlignment="Top"
+              HorizontalAlignment="Center"
+              Margin="0,90,0,0"
+              Background="{StaticResource PanelBrush}"
+              BorderBrush="{StaticResource HairlineStrongBrush}"
+              BorderThickness="1"
+              CornerRadius="14"
+              Padding="14">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox Grid.Column="0" Text="{Binding CommandPalette.SearchQuery}" Watermark="Type a command..." />
+            <Button Grid.Column="1" Content="Esc" Classes="GhostButton" Margin="8,0,0,0" Command="{Binding CommandPalette.CloseCommand}" />
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding CommandPalette.FilteredCommands}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaletteCommandItem">
+                <Button Command="{Binding $parent[Window].DataContext.CommandPalette.RunItemCommand}"
+                        CommandParameter="{Binding}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        CornerRadius="8"
+                        Padding="10,8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding Title}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Shortcut}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{StaticResource InkMutedBrush}" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Quiet Top-Right Toast -->
+    <Border IsVisible="{Binding IsToastVisible}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="0,58,24,0"
+            Background="{StaticResource PanelBrush}"
+            BorderBrush="{StaticResource HairlineStrongBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="14,8">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentEmeraldBrush}" />
+        <TextBlock Text="{Binding ToastMessage}" FontSize="12" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

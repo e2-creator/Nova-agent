@@ -1,0 +1,44 @@
+{
+  "servers": [
+    {
+      "name": "spotify-media",
+      "command": "python",
+      "args": [
+        "mcp-servers/spotify-media/server.py"
+      ],
+      "enabled": false
+    },
+    {
+      "name": "default-browser",
+      "command": "python",
+      "args": [
+        "mcp-servers/default-browser/server.py"
+      ],
+      "enabled": false
+    },
+    {
+      "name": "filesystem",
+      "command": "python",
+      "args": [
+        "mcp-servers/filesystem/server.py"
+      ],
+      "enabled": false
+    },
+    {
+      "name": "windows-apps",
+      "command": "python",
+      "args": [
+        "mcp-servers/windows-apps/server.py"
+      ],
+      "enabled": false
+    },
+    {
+      "name": "system-utils",
+      "command": "python",
+      "args": [
+        "mcp-servers/system-utils/server.py"
+      ],
+      "enabled": false
+    }
+  ]
+}
